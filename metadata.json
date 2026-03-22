@@ -1,0 +1,5 @@
+{
+  "name": "Sovereign",
+  "description": "A biological reclamation tool to activate internal stillness (Fermo) and reclaim the inner laboratory.",
+  "requestFramePermissions": ["microphone"]
+}

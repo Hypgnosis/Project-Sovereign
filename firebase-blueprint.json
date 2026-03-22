@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user sovereignty date and basic profile info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "sovereigntyDate": { "type": "string", "format": "date-time", "description": "The date the user started their reclamation journey." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "sovereigntyDate"]
+    },
+    "CravingEvent": {
+      "title": "Craving Event",
+      "description": "Logs when a user uses the Craving Interceptor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "heldSovereignty": { "type": "boolean", "description": "Whether the user successfully sat through the 180s." },
+        "duration": { "type": "number", "description": "Seconds spent in the sit." }
+      },
+      "required": ["uid", "timestamp", "heldSovereignty"]
+    },
+    "DailyAudit": {
+      "title": "Daily Biological Audit",
+      "description": "Records physical markers of the nervous system.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "jawTension": { "type": "integer", "description": "1-10 scale" },
+        "breathDepth": { "type": "string", "enum": ["Shallow", "Diaphragmatic"] },
+        "mentalVelocity": { "type": "string", "enum": ["Sluggish", "Normal", "Racing"] }
+      },
+      "required": ["uid", "timestamp", "jawTension", "breathDepth", "mentalVelocity"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": "CravingEvent",
+      "description": "Log of craving interceptor uses."
+    },
+    "/users/{userId}/daily_audits/{auditId}": {
+      "schema": "DailyAudit",
+      "description": "Daily biological markers."
+    }
+  }
+}

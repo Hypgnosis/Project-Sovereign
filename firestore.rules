@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /artifacts/{appId} {
+      
+      // Global Stats
+      match /public/global_stats {
+        allow read: if true;
+        // Allow increment/decrement for authenticated users
+        // We use 'write' to cover create, update, delete
+        allow write: if isAuthenticated();
+      }
+
+      // User Data
+      match /users/{userId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isOwner(userId);
+
+        match /craving_logs/{logId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId);
+        }
+
+        match /daily_audits/{auditId} {
+          allow read: if isOwner(userId);
+          allow create: if isOwner(userId);
+        }
+      }
+    }
+  }
+}
